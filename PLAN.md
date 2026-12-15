@@ -344,6 +344,68 @@ palabra completa: "Madrid Centro" y "Santiago de Cuba" sí; "Madridejos" y "Càl
 
 **Pruebas:** 18 nuevas (148 en total).
 
+### ✅ Extra: los casos límite que faltaban
+
+Antes de escribir las pruebas, cada caso se probó con la API real:
+
+| Caso                                                    | Qué pasó                                                               | Dónde                                      |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------ |
+| Coma al final (`"Cali,"`) y varias comas                | La API ignora las comas de sobra; si no encuentra, se prueba sin ellas | `ciudades.test.ts`                         |
+| Solo comas (`","`), emojis, una letra, símbolos         | No encuentra nada → "No encontramos esa ciudad"                        | `ciudades.test.ts`, `App.test.tsx`         |
+| Solo números (`"12345"`)                                | La API lo entiende como **código postal** (Schenectady, Nueva York)    | `ciudades.test.ts`                         |
+| Texto muy largo                                         | **Cambio:** la caja acepta máximo 100 letras (`busqueda.largoMaximo`)  | `App.test.tsx`                             |
+| Temperaturas extremas (-89,2 °C y 56,7 °C)              | -89 °C = -129 °F y 57 °C = 134 °F; las barritas no se salen            | `unidades.test.ts`, `escala.test.ts`       |
+| Año bisiesto                                            | 28 feb → 29 feb (2028) y 28 feb → 1 mar (2027) dicen "Mañana"          | `fechas.test.ts`                           |
+| Cambio de horario de verano (hora repetida o que falta) | **Fallo encontrado y corregido** (ver abajo)                           | `fechas.test.ts`, `FranjaDeHoras.test.tsx` |
+| Kiribati (UTC+14), donde ya es "mañana"                 | "Hoy" es el hoy de la ciudad, aunque el computador esté en otro día    | `fechas.test.ts`                           |
+
+**Decisión:** buscar solo números se deja así, porque buscar por código postal es útil.
+
+**Fallo encontrado gracias a las pruebas:** cada casilla de la franja usaba la hora como su
+"nombre" (`key`). El día que se atrasa el reloj, la misma hora podría llegar dos veces y React
+confundiría las casillas. Ahora el nombre lleva también la posición. (Open-Meteo hoy no repite
+horas, pero así la franja queda a salvo.)
+
+**Curiosidad:** "Kiritimati" no aparece al buscar en español; la prueba con la API real usa sus
+coordenadas.
+
+**Pruebas:** 20 nuevas (168 en total) y 7 nuevas con la API real (16 en total).
+
+### ✅ Extra: revisión de código y JSDoc de `climaDeCiudad` (el `getWeather` del curso)
+
+Se revisaron `climaDeCiudad` y las funciones que usa (`buscarCiudades`, `traerClima` y
+`pedirDatos`), buscando claridad, eficiencia y manejo de errores.
+
+| Sugerencia                                                                                                   | Decisión                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| El comentario de `climaDeCiudad` no nombraba `demoraDemasiado` ni `demasiadosPedidos` (se agregaron después) | **Aplicada** en el JSDoc                                                                                         |
+| No había prueba de que `climaDeCiudad` avise cuando el clima tarda demasiado                                 | **Aplicada:** prueba nueva (se comprobó que falla si se espera otro error)                                       |
+| `buscarCiudades`: el segundo intento con la coma se podía leer más fácil                                     | **Aplicada:** sale antes si no hay coma y quita los espacios una sola vez                                        |
+| `climaDeCiudad` descarga 24 horas y 7 días aunque solo usa el clima de ahora                                 | **Descartada:** la app no usa esta función, y un pedido más liviano necesitaría otro esquema de Zod que mantener |
+| Devolver también el país, para distinguir las Barranquillas                                                  | **Descartada:** la guía pide nombre, temperatura y descripción; el JSDoc aclara que `ciudad` es solo el nombre   |
+
+**JSDoc:** `climaDeCiudad`, `ResumenDelClima`, `buscarCiudades` y `traerClima` tienen ahora
+comentarios `/** */` con `@param`, `@returns`, `@throws` y `@example`, que VS Code muestra al
+pasar el mouse. Al revisar el primer borrador se corrigió: la lista de errores estaba
+incompleta, no decía que cancelar da un `AbortError` (que no es una falla), ni qué ciudad se
+usa si hay varias, ni que la temperatura no está redondeada; y en `buscarCiudades` y
+`traerClima` se habían perdido detalles del comentario anterior (el segundo intento, la lista
+vacía, las 24 horas desde ahora).
+
+**Pruebas:** 1 nueva (169 en total). La API real sigue igual (16).
+
+### ✅ Extra: documentación en PDF
+
+En `docs/`, generados desde HTML (`docs/fuentes/`) con las fuentes y colores de la app. Se quedan
+solo en el computador: la carpeta está en `.gitignore`.
+
+- **Weather App - Documentación** (13 páginas): qué hace, cómo se usa, cómo correrla,
+  tecnologías, organización, el camino de los datos, cada pieza, configuración, errores,
+  diseño, accesibilidad, pruebas y reglas del proyecto.
+- **Weather App - Depuración y casos de prueba** (13 páginas): el método, una bitácora de 26
+  problemas (14 fallos de la app corregidos), los casos de prueba por grupo, los casos límite,
+  las pruebas por archivo y cómo fueron creciendo, y lo que aprendimos.
+
 ---
 
 ## Ideas para después (opcionales)

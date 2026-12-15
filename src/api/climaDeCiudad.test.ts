@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { configuracion } from '../config/app.ts'
 import {
   pedidoQueNuncaResponde,
   respuestaBusquedaBarranquilla,
@@ -14,6 +15,11 @@ const fetchFalso = vi.fn<typeof fetch>()
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchFalso)
+})
+
+// Algunas pruebas usan un reloj de mentira; después de cada una volvemos al de verdad
+afterEach(() => {
+  vi.useRealTimers()
 })
 
 describe('climaDeCiudad', () => {
@@ -74,6 +80,23 @@ describe('climaDeCiudad', () => {
     await expect(climaDeCiudad('Barranquilla')).rejects.toMatchObject({
       tipo: 'servicioConFallas',
     })
+  })
+
+  it('avisa si el clima tarda demasiado en llegar', async () => {
+    vi.useFakeTimers()
+    fetchFalso
+      .mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaBarranquilla)) // la ciudad llega bien
+      .mockImplementationOnce(pedidoQueNuncaResponde) // el clima nunca llega
+
+    const resumen = climaDeCiudad('Barranquilla')
+    const resultado = expect(resumen).rejects.toMatchObject({
+      tipo: 'demoraDemasiado',
+      message: textos.errores.demoraDemasiado,
+    })
+    // Adelantamos el reloj hasta el tiempo máximo de espera
+    await vi.advanceTimersByTimeAsync(configuracion.api.tiempoMaximoDeEspera)
+
+    await resultado
   })
 
   it('se puede cancelar mientras está trayendo el clima', async () => {

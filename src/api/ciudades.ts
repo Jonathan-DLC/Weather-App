@@ -2,11 +2,25 @@ import { configuracion } from '../config/app.ts'
 import { esquemaRespuestaCiudades, type Ciudad } from '../schemas/ciudad.ts'
 import { pedirDatos } from './pedirDatos.ts'
 
-// Busca ciudades a partir de lo que escribió el usuario.
-// Ejemplos: "Barranquilla", "Barranquilla, Colombia", "bogota, colombia".
-//
-// Devuelve una lista de ciudades, ordenadas de la más poblada a la menos poblada.
-// Si no encuentra nada, devuelve una lista vacía (eso no es un error).
+/**
+ * Busca ciudades a partir de lo que escribió el usuario.
+ *
+ * Manda el texto tal cual, porque Open-Meteo entiende "Ciudad, País" y "Ciudad, Departamento".
+ * Si no encuentra nada y había una coma (por ejemplo "Barranquilla, CO"), prueba otra vez
+ * solo con la parte de la ciudad.
+ *
+ * @param texto - Lo que escribió el usuario. Por ejemplo, "Barranquilla", "Barranquilla,
+ *   Colombia" o "bogota, colombia". Los espacios de sobra se quitan.
+ * @param cancelacion - Opcional. La señal de un `AbortController`, para cancelar la búsqueda.
+ * @returns Una promesa con las ciudades encontradas (como máximo `busqueda.maxResultados`),
+ *   en el orden en que las manda Open-Meteo: normalmente la más poblada primero.
+ *   Si no encuentra nada, o si el texto está vacío, la lista viene vacía: eso no es un error.
+ * @throws {ErrorDelClima} Si falla el pedido: `sinConexion`, `demoraDemasiado`,
+ *   `demasiadosPedidos`, `servicioConFallas` o `datosRaros`.
+ * @example
+ * const [ciudad] = await buscarCiudades('Barranquilla, Colombia')
+ * // ciudad.nombre → 'Barranquilla', ciudad.latitud → 10.96854
+ */
 export async function buscarCiudades(texto: string, cancelacion?: AbortSignal): Promise<Ciudad[]> {
   const busqueda = texto.trim()
 
@@ -17,14 +31,13 @@ export async function buscarCiudades(texto: string, cancelacion?: AbortSignal): 
   const ciudades = await consultarCiudades(busqueda, cancelacion)
   if (ciudades.length > 0) return ciudades
 
-  // Si no encontró nada y había una coma (por ejemplo "Barranquilla, CO"),
-  // probamos otra vez solo con la parte de la ciudad
-  const [soloLaCiudad = ''] = busqueda.split(',')
-  if (busqueda.includes(',') && soloLaCiudad.trim() !== '') {
-    return consultarCiudades(soloLaCiudad.trim(), cancelacion)
-  }
+  // Si no encontró nada y no había coma, no hay nada más que probar
+  if (!busqueda.includes(',')) return []
 
-  return []
+  // Si había una coma (por ejemplo "Barranquilla, CO"), probamos otra vez solo con la ciudad
+  const [primeraParte = ''] = busqueda.split(',')
+  const soloLaCiudad = primeraParte.trim()
+  return soloLaCiudad === '' ? [] : consultarCiudades(soloLaCiudad, cancelacion)
 }
 
 // Le pregunta a Open-Meteo por un nombre de ciudad

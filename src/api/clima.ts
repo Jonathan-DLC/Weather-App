@@ -4,11 +4,25 @@ import { esquemaRespuestaClima, type Clima } from '../schemas/clima.ts'
 import { horasDesdeAhora } from '../utils/fechas.ts'
 import { pedirDatos } from './pedirDatos.ts'
 
-// Trae el clima de un lugar: el de ahora, el de las próximas horas y el de los próximos días.
-// Solo necesita la latitud y la longitud (las sacamos de la búsqueda de ciudades).
-//
-// Los datos llegan siempre en °C y km/h. El cambio a °F lo hace la app,
-// así el botón responde al instante sin volver a pedirle nada a la API.
+/**
+ * Trae el clima de un lugar: el de ahora, el de las próximas horas y el de los próximos días,
+ * en un solo pedido.
+ *
+ * Los datos llegan siempre en °C y km/h. El cambio a °F lo hace la app, así el botón
+ * responde al instante sin volver a pedirle nada a la API.
+ *
+ * @param lugar - Cualquier objeto con `latitud` y `longitud`, por ejemplo una ciudad de
+ *   {@link buscarCiudades}.
+ * @param cancelacion - Opcional. La señal de un `AbortController`, para cancelar el pedido.
+ * @returns Una promesa con el clima de `ahora`, las `horas` y los `dias`. La lista de horas
+ *   empieza en la hora de ahora (en la hora local del lugar) y trae `clima.horas` horas;
+ *   la de días trae `clima.dias` días, empezando por hoy.
+ * @throws {ErrorDelClima} Si falla el pedido: `sinConexion`, `demoraDemasiado`,
+ *   `demasiadosPedidos`, `servicioConFallas` o `datosRaros`.
+ * @example
+ * const clima = await traerClima({ latitud: 10.96854, longitud: -74.78132 })
+ * // clima.ahora.temperatura → 33.6
+ */
 export async function traerClima(
   lugar: Pick<Ciudad, 'latitud' | 'longitud'>,
   cancelacion?: AbortSignal,
