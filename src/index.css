@@ -1,0 +1,38 @@
+/* Trae todas las clases de Tailwind para poder usarlas en los componentes */
+@import 'tailwindcss';
+
+/*
+  El tema de la app (propuesta B, "La franja del día").
+  Cada color de aquí se vuelve una clase de Tailwind: --color-cielo → bg-cielo, text-cielo...
+  Los colores del cielo se eligieron para que el texto se lea bien encima
+  (contraste de al menos 4.5 a 1, lo que piden las pautas de accesibilidad).
+*/
+@theme {
+  /* Fuentes: Unbounded para los títulos y números grandes, Instrument Sans para lo demás */
+  --font-titulo: 'Unbounded Variable', system-ui, sans-serif;
+  --font-texto: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  /* Los colores del cielo, uno por cada momento del día */
+  --color-cielo: #1b65c9; /* despejado, de día (texto blanco) */
+  --color-nublado: #4f6d90; /* nublado (texto blanco) */
+  --color-lluvia: #3d5674; /* lluvia, nieve o tormenta (texto blanco) */
+  --color-noche: #14254a; /* de noche (texto blanco) */
+  --color-atardecer: #f08a3c; /* la hora en que se oculta el sol (texto oscuro) */
+  --color-amanecer: #f7b267; /* la hora en que sale el sol (texto oscuro) */
+  --color-sol: #ffe27a; /* el sol de los íconos */
+
+  /* Texto y líneas */
+  --color-tinta: #10213a; /* texto principal */
+  --color-suave: #5a6b82; /* texto secundario */
+  --color-linea: #e1e7ef; /* líneas separadoras */
+}
+
+/*
+  El contorno que muestra dónde está el foco cuando se navega con el teclado.
+  Cada zona puede cambiar su color con la variable --color-foco
+  (por ejemplo, amarillo encima del cielo azul).
+*/
+:focus-visible {
+  outline: 3px solid var(--color-foco, var(--color-tinta));
+  outline-offset: 2px;
+}

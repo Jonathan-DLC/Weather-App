@@ -1,0 +1,11 @@
+{
+  // VS Code te sugerirá instalar estas extensiones al abrir el proyecto
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "usernamehw.errorlens",
+    "yoavbls.pretty-ts-errors",
+    "vitest.explorer"
+  ]
+}

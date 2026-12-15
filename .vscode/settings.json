@@ -1,0 +1,19 @@
+{
+  // Al guardar, Prettier acomoda el formato y ESLint arregla lo que pueda solo
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+
+  // Usa el TypeScript del proyecto (6.0.3) y no el que trae VS Code
+  "typescript.tsdk": "node_modules/typescript/lib",
+
+  // Tailwind: autocompletar clases también dentro de los textos
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "editor.quickSuggestions": {
+    "strings": "on"
+  }
+}

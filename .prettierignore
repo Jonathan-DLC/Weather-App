@@ -1,0 +1,5 @@
+# Archivos que Prettier no debe tocar
+dist
+coverage
+node_modules
+package-lock.json

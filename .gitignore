@@ -1,0 +1,32 @@
+# Registros
+logs
+*.log
+npm-debug.log*
+
+# Dependencias y archivos generados
+node_modules
+dist
+dist-ssr
+coverage
+*.local
+
+# Variables de entorno (por si algún día usamos alguna)
+.env
+.env.*
+!.env.example
+
+# Editores: compartimos solo la configuración útil de VS Code
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store
+
+# Archivos de Claude (solo para trabajar en tu equipo, no se suben)
+.claude
+CLAUDE.md
+# guia.md: el contexto para seguir el proyecto en otra conversación con Claude
+guia.md
+
+# Maquetas de diseño (las 3 propuestas del paso 6): se quedan en tu equipo, no se suben
+propuestas-diseno
