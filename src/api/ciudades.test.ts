@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   respuestaBusquedaBarranquilla,
+  respuestaBusquedaCodigoPostal,
   respuestaBusquedaVacia,
   respuestaFalsa,
 } from '../test/datosDePrueba.ts'
@@ -131,6 +132,76 @@ describe('buscarCiudades', () => {
       expect(url.searchParams.get('name')).toBe('São Paulo & Río?')
       // ...y el "&" no inventó datos de más en la dirección
       expect([...url.searchParams.keys()]).toEqual(['name', 'count', 'language', 'format'])
+    })
+  })
+
+  // Casos límite: cosas raras que alguien podría escribir en la caja
+  describe('textos raros', () => {
+    it('con una coma al final ("Cali,"), manda el texto tal cual y no repite la búsqueda', async () => {
+      // La API real ignora la coma de sobra y encuentra Cali
+      fetchFalso.mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaBarranquilla))
+
+      const ciudades = await buscarCiudades('Cali,')
+
+      expect(textoBuscado()).toBe('Cali,')
+      expect(fetchFalso).toHaveBeenCalledTimes(1)
+      expect(ciudades).not.toEqual([])
+    })
+
+    it('con una coma al final, si no encuentra nada, prueba solo con la ciudad', async () => {
+      fetchFalso
+        .mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaVacia))
+        .mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaBarranquilla))
+
+      await buscarCiudades('Barranquilla,')
+
+      expect(textoBuscado(1)).toBe('Barranquilla')
+    })
+
+    it('con varias comas, manda todo junto y, si no encuentra, prueba solo con la ciudad', async () => {
+      fetchFalso
+        .mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaVacia))
+        .mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaBarranquilla))
+
+      const ciudades = await buscarCiudades('Barranquilla, Atlántico, Colombia')
+
+      expect(textoBuscado(0)).toBe('Barranquilla, Atlántico, Colombia')
+      expect(textoBuscado(1)).toBe('Barranquilla')
+      expect(ciudades[0]?.nombre).toBe('Barranquilla')
+    })
+
+    it.each([',', ',,,', ' , '])(
+      'con solo comas ("%s") no hay ciudad que buscar en el segundo intento',
+      async (texto) => {
+        fetchFalso.mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaVacia))
+
+        const ciudades = await buscarCiudades(texto)
+
+        expect(ciudades).toEqual([])
+        expect(fetchFalso).toHaveBeenCalledTimes(1)
+      },
+    )
+
+    it.each(['🌧️', 'B', '!!!'])(
+      'con un emoji, una sola letra o solo símbolos ("%s"), devuelve una lista vacía',
+      async (texto) => {
+        fetchFalso.mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaVacia))
+
+        const ciudades = await buscarCiudades(texto)
+
+        expect(textoBuscado()).toBe(texto)
+        expect(ciudades).toEqual([])
+      },
+    )
+
+    it('con solo números ("12345"), la API lo entiende como un código postal', async () => {
+      // Decisión: lo dejamos así, porque buscar por código postal es útil
+      fetchFalso.mockResolvedValueOnce(respuestaFalsa(respuestaBusquedaCodigoPostal))
+
+      const ciudades = await buscarCiudades('12345')
+
+      expect(textoBuscado()).toBe('12345')
+      expect(ciudades[0]).toMatchObject({ nombre: 'Schenectady', pais: 'Estados Unidos' })
     })
   })
 })

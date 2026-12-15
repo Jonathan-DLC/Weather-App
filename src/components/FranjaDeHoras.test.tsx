@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { conEspaciosNormales } from '../test/datosDePrueba.ts'
 import { dia, hora } from '../test/datosDeComponentes.ts'
 import { textos } from '../texts/es.ts'
@@ -13,6 +13,27 @@ function casillas() {
 }
 
 describe('FranjaDeHoras', () => {
+  it('si llega una hora repetida (cambio de horario de verano), muestra las dos casillas sin quejas', () => {
+    // React avisa por consola cuando dos casillas tienen el mismo "nombre" (key)
+    const avisosDeReact = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    render(
+      <FranjaDeHoras
+        horas={[
+          hora('2026-11-01T00:00', 12),
+          hora('2026-11-01T01:00', 11),
+          hora('2026-11-01T01:00', 10), // el reloj se atrasó: la 1 a. m. otra vez
+          hora('2026-11-01T02:00', 9),
+        ]}
+        dias={hoy}
+        unidad="celsius"
+      />,
+    )
+
+    expect(casillas()).toHaveLength(4)
+    expect(avisosDeReact).not.toHaveBeenCalled()
+  })
+
   it('la primera casilla dice "Ahora" y las demás la hora', () => {
     render(
       <FranjaDeHoras

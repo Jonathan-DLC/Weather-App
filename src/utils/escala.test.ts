@@ -21,4 +21,10 @@ describe('ubicarEnEscala', () => {
   it('funciona con temperaturas bajo cero', () => {
     expect(ubicarEnEscala(-15, -5, -20, 0)).toEqual({ inicio: 25, fin: 75 })
   })
+
+  it('aguanta una semana con temperaturas extremas (de -90° a 60°)', () => {
+    // Escala de 150 grados: -15° queda justo en la mitad
+    expect(ubicarEnEscala(-90, -15, -90, 60)).toEqual({ inicio: 0, fin: 50 })
+    expect(ubicarEnEscala(-15, 60, -90, 60)).toEqual({ inicio: 50, fin: 100 })
+  })
 })

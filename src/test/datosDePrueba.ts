@@ -32,6 +32,27 @@ export const respuestaBusquedaBarranquilla = {
   generationtime_ms: 0.5,
 }
 
+// Así responde Open-Meteo cuando se busca "12345": lo entiende como un código postal
+// de Estados Unidos y trae la ciudad que lo tiene (resumido de una respuesta real)
+export const respuestaBusquedaCodigoPostal = {
+  results: [
+    {
+      id: 5136454,
+      name: 'Schenectady',
+      latitude: 42.81424,
+      longitude: -73.93957,
+      country_code: 'US',
+      country: 'Estados Unidos',
+      admin1: 'Nueva York',
+      timezone: 'America/New_York',
+      population: 65305,
+      feature_code: 'PPLA2',
+      postcodes: ['12301', '12345'],
+    },
+  ],
+  generationtime_ms: 0.4,
+}
+
 // Así responde Open-Meteo cuando no encuentra nada: sin "results"
 export const respuestaBusquedaVacia = { generationtime_ms: 0.1 }
 

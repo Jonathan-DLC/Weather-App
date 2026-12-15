@@ -1,4 +1,5 @@
 import { useId, type FormEvent } from 'react'
+import { configuracion } from '../config/app.ts'
 import { textos } from '../texts/es.ts'
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
 
 // La caja para escribir la ciudad y el botón "Buscar".
 // Se busca al tocar el botón o al presionar Enter.
+// La caja no deja escribir más de "largoMaximo" letras (está en la configuración).
 // El texto lo guarda App, así los ejemplos de la bienvenida también pueden llenar la caja.
 export function Buscador({ texto, alCambiarTexto, alBuscar }: Props) {
   const idDeLaCaja = useId() // une la etiqueta con la caja, para los lectores de pantalla
@@ -33,6 +35,7 @@ export function Buscador({ texto, alCambiarTexto, alBuscar }: Props) {
         value={texto}
         onChange={(evento) => alCambiarTexto(evento.target.value)}
         placeholder={textos.buscador.ejemplo}
+        maxLength={configuracion.busqueda.largoMaximo}
         autoComplete="off"
         enterKeyHint="search"
         className="min-w-0 flex-1 rounded-lg border border-current/40 bg-white/15 px-3.5 py-2 placeholder:text-current/75"

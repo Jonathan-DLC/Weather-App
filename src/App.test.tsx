@@ -229,6 +229,26 @@ describe('App', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('si buscas un emoji, lo trata como una ciudad que no existe', async () => {
+    apiResponde(respuestaBusquedaVacia)
+    await buscarCiudad('🌧️')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(textos.errores.ciudadNoEncontrada)
+  })
+
+  it('la caja no deja escribir más letras de las permitidas', async () => {
+    const { largoMaximo } = configuracion.busqueda
+    const usuario = userEvent.setup()
+    render(<App />)
+    const buscador = screen.getByRole('searchbox', { name: textos.buscador.etiqueta })
+
+    // Alguien pega (o escribe) un texto de 10 letras más que el máximo
+    await usuario.click(buscador)
+    await usuario.paste('a'.repeat(largoMaximo + 10))
+
+    expect(buscador).toHaveValue('a'.repeat(largoMaximo))
+  })
+
   it('si buscas sin escribir nada, pide el nombre de una ciudad', async () => {
     await buscarCiudad('')
 

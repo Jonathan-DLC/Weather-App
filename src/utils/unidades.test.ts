@@ -32,6 +32,15 @@ describe('temperaturaEn', () => {
   it('nunca muestra "-0"', () => {
     expect(Object.is(temperaturaEn(-0.3, 'celsius'), 0)).toBe(true)
   })
+
+  it('aguanta temperaturas extremas', () => {
+    // La más baja medida en la Tierra: -89,2 °C (Antártida)
+    expect(temperaturaEn(-89.2, 'celsius')).toBe(-89)
+    expect(temperaturaEn(-89.2, 'fahrenheit')).toBe(-129)
+    // La más alta: 56,7 °C (Valle de la Muerte, Estados Unidos)
+    expect(temperaturaEn(56.7, 'celsius')).toBe(57)
+    expect(temperaturaEn(56.7, 'fahrenheit')).toBe(134)
+  })
 })
 
 describe('formatearTemperatura', () => {

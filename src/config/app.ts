@@ -39,6 +39,9 @@ export const configuracion = {
     // Cuántos habitantes debe tener un lugar para ofrecerlo como "¿No es esta?".
     // Así no sugerimos caseríos o veredas (por ejemplo, la "Barranquilla" de Oaxaca tiene 199).
     poblacionMinimaParaSugerir: 1_000,
+    // Cuántas letras se pueden escribir como máximo en la caja de búsqueda.
+    // El nombre de lugar más largo que probamos tiene 58 letras; así queda espacio para el país.
+    largoMaximo: 100,
     // Ciudades de ejemplo que se ofrecen en la bienvenida para probar con un toque
     ejemplos: ['Barranquilla, Colombia', 'Ciudad de México', 'Madrid, España'],
   },

@@ -44,7 +44,9 @@ export function FranjaDeHoras({ horas, dias, unidad }: Props) {
 
           return (
             <li
-              key={hora.hora}
+              // El "nombre" de cada casilla lleva su posición además de la hora: el día que
+              // se atrasa el reloj (horario de verano) la misma hora puede llegar dos veces
+              key={`${posicion}-${hora.hora}`}
               className={`relative grid justify-items-center gap-1.5 px-1 pt-3.5 pb-4 text-sm ${estilosDelCielo[cielo].fondo}`}
             >
               <span>{posicion === 0 ? textos.fechas.ahora : formatearHora(hora.hora)}</span>

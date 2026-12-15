@@ -82,4 +82,35 @@ describe('Casos límite de verdad', () => {
       }
     }
   })
+
+  // Kiritimati (Kiribati) es uno de los primeros lugares del mundo donde empieza el día
+  it('Kiritimati (UTC+14): el primer día y la primera hora son los de la ciudad', async () => {
+    const clima = await traerClima({ latitud: 1.87, longitud: -157.4 })
+
+    expect(clima.zonaHoraria).toBe('Pacific/Kiritimati')
+    expect(clima.dias[0]?.fecha).toBe(clima.ahora.hora.slice(0, 10))
+    expect(clima.horas[0]?.hora).toBe(`${clima.ahora.hora.slice(0, 13)}:00`)
+  })
+
+  // Cosas raras que alguien podría escribir en la caja
+  it.each([
+    ['Cali,', 'Santiago de Cali'],
+    ['Barranquilla, Atlántico, Colombia', 'Barranquilla'],
+  ])('"%s": la API ignora las comas de sobra y encuentra %s', async (texto, nombre) => {
+    const [ciudad] = await buscarCiudades(texto)
+
+    expect(ciudad?.nombre).toBe(nombre)
+    expect(ciudad?.codigoPais).toBe('CO')
+  })
+
+  it.each(['🌧️', 'B', ','])('"%s" no encuentra nada (y no es un error)', async (texto) => {
+    await expect(buscarCiudades(texto)).resolves.toEqual([])
+  })
+
+  it('"12345" se entiende como un código postal de Estados Unidos', async () => {
+    const [ciudad] = await buscarCiudades('12345')
+
+    expect(ciudad?.nombre).toBe('Schenectady')
+    expect(ciudad?.codigoPais).toBe('US')
+  })
 })
